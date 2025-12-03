@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эзотерический Портрет: Тимур</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Oswald:wght@300;400;600&family=Roboto+Mono:wght@300;400&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --accent-red: #8b0000;
+            --dark-bg: #050505;
+            --steel: #a0a0a0;
+            --gold: #c5a059;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: #d1d5db;
+            font-family: 'Oswald', sans-serif;
+            background-image: 
+                linear-gradient(to bottom, rgba(5,5,5,0.9), rgba(10,10,10,0.95)),
+                url('https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=2070&auto=format&fit=crop');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase;
+        }
+
+        .text-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        /* Glitch Effect for Title */
+        .glitch {
+            position: relative;
+            color: white;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(20px, 9999px, 15px, 0); }
+            100% { clip: rect(80px, 9999px, 95px, 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(10px, 9999px, 90px, 0); }
+            100% { clip: rect(50px, 9999px, 30px, 0); }
+        }
+
+        /* Obsidian Cards */
+        .obsidian-card {
+            background: linear-gradient(145deg, #111, #0a0a0a);
+            border: 1px solid #333;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.8);
+            transition: all 0.4s ease;
+        }
+
+        .obsidian-card:hover {
+            border-color: var(--accent-red);
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.2);
+        }
+
+        /* Tarot Card Flip */
+        .tarot-card {
+            perspective: 1000px;
+            height: 420px;
+            cursor: pointer;
+        }
+
+        .tarot-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .tarot-card:hover .tarot-inner {
+            transform: rotateY(180deg);
+        }
+
+        .tarot-front, .tarot-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #333;
+        }
+
+        .tarot-front {
+            background: #0a0a0a;
+            background-image: repeating-linear-gradient(45deg, #0f0f0f 25%, transparent 25%, transparent 75%, #0f0f0f 75%, #0f0f0f), repeating-linear-gradient(45deg, #0f0f0f 25%, #0a0a0a 25%, #0a0a0a 75%, #0f0f0f 75%, #0f0f0f);
+            background-position: 0 0, 10px 10px;
+            background-size: 20px 20px;
+        }
+
+        .tarot-back {
+            background: #150505; /* Dark red tint */
+            transform: rotateY(180deg);
+            padding: 24px;
+            border: 1px solid var(--accent-red);
+        }
+
+        .stat-bar {
+            background: #222;
+            height: 4px;
+            width: 100%;
+            margin-top: 10px;
+            position: relative;
+        }
+        .stat-fill {
+            height: 100%;
+            background: var(--accent-red);
+            width: 0;
+            transition: width 1s ease-out;
+        }
+
+        /* Particle Dust */
+        #particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles"></canvas>
+
+    <!-- Header -->
+    <header class="min-h-screen flex flex-col justify-center items-center px-4 relative">
+        <div class="border-l-2 border-red-900 pl-6 mb-8">
+            <p class="text-mono text-red-500 text-sm tracking-widest mb-2">ПРОТОКОЛ СУДЬБЫ: The Next</p>
+            <h1 class="text-6xl md:text-8xl font-bold tracking-tighter text-white glitch" data-text="ТИМУР">ТИМУР</h1>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-4 text-mono text-sm text-gray-500 mb-12">
+            <span class="px-3 py-1 border border-gray-800 rounded">29.10.1998</span>
+            <span class="px-3 py-1 border border-gray-800 rounded">07:15</span>
+            <span class="px-3 py-1 border border-gray-800 rounded">АСТРАХАНЬ</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl w-full">
+            <div class="obsidian-card p-6 flex items-center justify-between">
+                <div>
+                    <div class="text-red-500 text-xs text-mono mb-1">SUN SIGN</div>
+                    <h3 class="text-2xl text-white">Скорпион</h3>
+                    <div class="stat-bar"><div class="stat-fill" style="width: 95%"></div></div>
+                </div>
+                <i class="fas fa-scorpion text-4xl text-gray-800"></i>
+            </div>
+            <div class="obsidian-card p-6 flex items-center justify-between">
+                <div>
+                    <div class="text-red-500 text-xs text-mono mb-1">MOON SIGN</div>
+                    <h3 class="text-2xl text-white">Водолей</h3>
+                    <div class="stat-bar"><div class="stat-fill" style="width: 80%"></div></div>
+                </div>
+                <i class="fas fa-wind text-4xl text-gray-800"></i>
+            </div>
+            <div class="obsidian-card p-6 flex items-center justify-between">
+                <div>
+                    <div class="text-red-500 text-xs text-mono mb-1">RISING (ASC)</div>
+                    <h3 class="text-2xl text-white">Скорпион</h3>
+                    <div class="stat-bar"><div class="stat-fill" style="width: 100%"></div></div>
+                </div>
+                <i class="fas fa-eye text-4xl text-gray-800"></i>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 animate-bounce text-gray-600">
+            <i class="fas fa-arrow-down"></i>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-20 space-y-32">
+        
+        <!-- SECTION 1: ASTROLOGY -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-4xl text-white mb-6 border-l-4 border-red-900 pl-4">Двойной Скорпион</h2>
+                <div class="space-y-6 text-gray-400 font-light leading-relaxed">
+                    <p>
+                        Тимур, ваше рождение в 07:15 утра (восход Солнца) делает вас "Плутонианцем" в квадрате. Ваше Солнце и ваш Асцендент находятся в Скорпионе. Это редкая и мощная комбинация.
+                    </p>
+                    <p>
+                        <strong class="text-white">Ваша суперсила:</strong> Рентгеновское зрение. Вы видите людей насквозь. Вас невозможно обмануть. Вы обладаете огромным запасом скрытой энергии и способностью выживать и возрождаться в любых условиях.
+                    </p>
+                    <p>
+                        Однако, ваша <strong class="text-white">Луна в Водолее</strong> создает интересный конфликт. В глубине души (дома, с близкими) вы отстранены, любите свободу и ненавидите, когда вам "лезут в душу". Это делает вас непредсказуемым: снаружи — интенсивный и властный, внутри — холодный революционер.
+                    </p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="obsidian-card p-6 h-40 flex flex-col justify-center items-center text-center">
+                    <i class="fas fa-mars text-red-500 text-2xl mb-2"></i>
+                    <div class="text-sm text-gray-500 text-mono">УПРАВИТЕЛЬ</div>
+                    <div class="text-xl text-white mt-1">Плутон / Марс</div>
+                </div>
+                <div class="obsidian-card p-6 h-40 flex flex-col justify-center items-center text-center">
+                    <i class="fas fa-fire text-red-500 text-2xl mb-2"></i>
+                    <div class="text-sm text-gray-500 text-mono">СТИХИЯ</div>
+                    <div class="text-xl text-white mt-1">Вода (Кипящая)</div>
+                </div>
+                <div class="obsidian-card p-6 h-40 flex flex-col justify-center items-center text-center col-span-2">
+                    <i class="fas fa-chess-king text-red-500 text-2xl mb-2"></i>
+                    <div class="text-sm text-gray-500 text-mono">АРХЕТИП</div>
+                    <div class="text-xl text-white mt-1">Серый Кардинал</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: DESTINY MATRIX -->
+        <section>
+            <div class="flex items-end justify-between mb-10 border-b border-gray-800 pb-4">
+                <h2 class="text-4xl text-white">Матрица Судьбы</h2>
+                <span class="text-mono text-red-900">CODEX: 29-10-1998</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Node 1 -->
+                <div class="relative group">
+                    <div class="absolute inset-0 bg-red-900 blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                    <div class="obsidian-card p-8 relative">
+                        <div class="flex justify-between items-start mb-6">
+                            <span class="text-5xl font-bold text-white">11</span>
+                            <i class="fas fa-dumbbell text-gray-700 text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl text-red-500 mb-2 uppercase tracking-wide">Сила</h4>
+                        <p class="text-sm text-gray-400">
+                            День рождения 29 (2+9=11). Ваш потенциал — это физическая и ментальная выносливость. Вы можете работать больше других и брать на себя ответственность, которая раздавит остальных. Важно: сбрасывать агрессию через спорт.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Node 2 -->
+                <div class="relative group">
+                    <div class="absolute inset-0 bg-blue-900 blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                    <div class="obsidian-card p-8 relative">
+                        <div class="flex justify-between items-start mb-6">
+                            <span class="text-5xl font-bold text-white">10</span>
+                            <i class="fas fa-dharmachakra text-gray-700 text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl text-blue-500 mb-2 uppercase tracking-wide">Колесо Фортуны</h4>
+                        <p class="text-sm text-gray-400">
+                            Месяц рождения. Ваша карма — не напрягаться, а ловить поток. У вас высокая удачливость в финансах, если вы доверяете интуиции, а не тяжелому труду. Легкость — ваш ключ к деньгам.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Node 3 -->
+                <div class="relative group">
+                    <div class="absolute inset-0 bg-purple-900 blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                    <div class="obsidian-card p-8 relative">
+                        <div class="flex justify-between items-start mb-6">
+                            <span class="text-5xl font-bold text-white">9</span>
+                            <i class="fas fa-user-secret text-gray-700 text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl text-purple-500 mb-2 uppercase tracking-wide">Отшельник</h4>
+                        <p class="text-sm text-gray-400">
+                            Карма года (1998 -> 27 -> 9). Глубокая мудрость. Вам нужно время в одиночестве, чтобы "переварить" мир. Вы отличный аналитик, программист или исследователь. Не бойтесь закрываться от людей.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: TAROT -->
+        <section>
+            <h2 class="text-4xl text-center text-white mb-12">Таро-Прогноз <span class="text-red-600">///</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-4 md:px-0">
+                
+                <!-- Card 1 -->
+                <div class="tarot-card">
+                    <div class="tarot-inner">
+                        <div class="tarot-front">
+                            <span class="text-mono text-xs text-gray-500 mb-2">I. СИТУАЦИЯ</span>
+                            <i class="fas fa-crown text-5xl text-gray-700"></i>
+                        </div>
+                        <div class="tarot-back">
+                            <div class="text-red-500 text-xs text-mono mb-2">IV. ИМПЕРАТОР</div>
+                            <h3 class="text-2xl text-white mb-4">Структура и Власть</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed">
+                                Сейчас в вашей жизни период наведения порядка. Хаос уходит. Вы занимаете позицию лидера или строите фундамент для чего-то прочного (бизнес, семья). Эмоции сейчас только мешают, важна логика и закон.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="tarot-card">
+                    <div class="tarot-inner">
+                        <div class="tarot-front">
+                            <span class="text-mono text-xs text-gray-500 mb-2">II. ВЫЗОВ</span>
+                            <i class="fas fa-mask text-5xl text-gray-700"></i>
+                        </div>
+                        <div class="tarot-back">
+                            <div class="text-red-500 text-xs text-mono mb-2">XVIII. ЛУНА</div>
+                            <h3 class="text-2xl text-white mb-4">Иллюзии</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed">
+                                Ваша проблема сейчас — скрытые враги или самообман. Не всё так очевидно, как кажется. Ваша скорпионья подозрительность сейчас полезна. Не верьте словам, смотрите на действия. Есть риск запутаться в своих же стратегиях.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="tarot-card">
+                    <div class="tarot-inner">
+                        <div class="tarot-front">
+                            <span class="text-mono text-xs text-gray-500 mb-2">III. ИТОГ</span>
+                            <i class="fas fa-skull text-5xl text-gray-700"></i>
+                        </div>
+                        <div class="tarot-back">
+                            <div class="text-red-500 text-xs text-mono mb-2">XIII. СМЕРТЬ</div>
+                            <h3 class="text-2xl text-white mb-4">Трансформация</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed">
+                                Не бойтесь, это лучшая карта для Скорпиона. Она означает конец старого цикла. То, что умерло, должно уйти. Вас ждет полное обновление — новая работа, новый имидж или резкий поворот судьбы.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-gray-900 py-10 text-center">
+        <p class="text-mono text-xs text-gray-600">SYSTEM GENERATED FOR TIMUR • 2025</p>
+    </footer>
+
+    <script>
+        // Simple Dust Particle System
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particlesArray = [];
+        const numberOfParticles = 50;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.color = 'rgba(150, 0, 0, 0.5)';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.size > 0.2) this.size -= 0.01;
+                if (this.size <= 0.2) this.size = Math.random() * 2;
+                
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
